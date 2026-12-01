@@ -34,17 +34,17 @@ const baseOptions = {
   // ["#F1EDF9", "#E3DCF4", "#D5CBEF", "#C8B9EA", "#BAA8E5", "#AC97E0", "#9E85DB", "#9174D6", "#8363D1", "#7551CC", "#6740C7", "#5A2FC2"]
   value_labels: {
     type: "boolean",
-    label: `Display Labels`,
-    default: true,
-    section: "Series",
-    order: 2,
-  },
-  value_titles: {
-    type: "boolean",
     label: `Display Values`,
     default: true,
     section: "Series",
     order: 3,
+  },
+  value_titles: {
+    type: "boolean",
+    label: `Display Labels`,
+    default: true,
+    section: "Series",
+    order: 2,
   },
   value_format: {
     type: "string",
