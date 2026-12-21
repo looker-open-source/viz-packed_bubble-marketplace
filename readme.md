@@ -25,9 +25,9 @@ Great! Marketplace content -- including visualizations -- were designed for cont
      ```
     yarn watch
     ```
-    Your compiled code can be found in this repo.
+    Your compiled code is generated locally at `dist/bundle.js` (and attached to GitHub Releases).
 
-**`packed_bubble.js`**: This visualization's minified distribution file. 
+**`dist/bundle.js`**: This visualization's minified distribution file.
 
 **`LICENSE`**: Looker's Marketplace content License file.
 
