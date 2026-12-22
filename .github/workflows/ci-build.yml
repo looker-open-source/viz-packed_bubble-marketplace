@@ -1,6 +1,18 @@
 name: ci-build
-on: [push, pull_request, workflow_dispatch]
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
 
 jobs:
   build:
+    permissions:
+      contents: read
     uses: looker-open-source/reusable-actions/.github/workflows/marketplace-viz-ci-build.yml@main
+    with:
+      node-version: "20"
