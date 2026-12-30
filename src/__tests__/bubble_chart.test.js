@@ -78,6 +78,9 @@ describe("Packed Bubble visualization", () => {
   let vis;
   let element;
   let done;
+  let originalInnerWidthDescriptor;
+  let originalInnerHeightDescriptor;
+  let didPatchWindowDimensions = false;
 
   beforeEach(() => {
     expect(mockAdd).toHaveBeenCalledTimes(1);
@@ -87,8 +90,18 @@ describe("Packed Bubble visualization", () => {
       trigger: jest.fn(),
     });
 
+    didPatchWindowDimensions = false;
+    originalInnerWidthDescriptor = Object.getOwnPropertyDescriptor(
+      window,
+      "innerWidth"
+    );
+    originalInnerHeightDescriptor = Object.getOwnPropertyDescriptor(
+      window,
+      "innerHeight"
+    );
     Object.defineProperty(window, "innerWidth", { value: 800, configurable: true });
     Object.defineProperty(window, "innerHeight", { value: 600, configurable: true });
+    didPatchWindowDimensions = true;
 
     document.body.innerHTML = '<div id="vis-root"></div>';
     element = document.getElementById("vis-root");
@@ -97,8 +110,25 @@ describe("Packed Bubble visualization", () => {
   });
 
   afterEach(() => {
-    ReactDOM.unmountComponentAtNode(element);
+    if (element) {
+      ReactDOM.unmountComponentAtNode(element);
+    }
     document.body.innerHTML = "";
+    if (didPatchWindowDimensions) {
+      if (originalInnerWidthDescriptor) {
+        Object.defineProperty(window, "innerWidth", originalInnerWidthDescriptor);
+      } else {
+        delete window.innerWidth;
+      }
+      if (originalInnerHeightDescriptor) {
+        Object.defineProperty(window, "innerHeight", originalInnerHeightDescriptor);
+      } else {
+        delete window.innerHeight;
+      }
+      originalInnerWidthDescriptor = undefined;
+      originalInnerHeightDescriptor = undefined;
+      didPatchWindowDimensions = false;
+    }
   });
 
   it("registers id, label, and expected Series/Style options", () => {
@@ -271,10 +301,27 @@ describe("Packed Bubble visualization", () => {
     ]);
     circles.forEach((c) => expect(c.style.opacity).toBe("1"));
 
-    // Unregistered config fallback (toColor undefined)
-    const emptyConfig = {};
-    vis.updateAsync(buildRows(), element, emptyConfig, buildQueryResponse(), undefined, done);
-    expect(emptyConfig.toColor).toEqual(["#7FCDAE", "#ffed6f", "#EE7772"]);
+    // Unregistered config fallback (toColor undefined) renders using the default palette
+    vis.updateAsync(buildRows(), element, {}, buildQueryResponse(), undefined, done);
+    circles = Array.from(element.querySelectorAll("circle.circle_node"));
+    expect(circles).toHaveLength(3);
+    circles.forEach((c) => expect(c.style.fill.toLowerCase()).toBe("#7fcdae"));
+
+    // Categorical fallback when toColor is omitted maps across all 3 default palette colors
+    vis.updateAsync(
+      buildRows(),
+      element,
+      { color_by_type: "cat" },
+      buildQueryResponse(),
+      undefined,
+      done
+    );
+    circles = Array.from(element.querySelectorAll("circle.circle_node"));
+    expect(circles.map((c) => c.style.fill.toLowerCase())).toEqual([
+      "#ee7772",
+      "#7fcdae",
+      "#ffed6f",
+    ]);
   });
 
   it("handles Display Labels (value_titles), Display Values (value_labels), independent font sizes, and SSF value_format", () => {
